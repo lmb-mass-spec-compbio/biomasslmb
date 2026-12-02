@@ -448,7 +448,7 @@ sessionInfo()
 #>  [4] Biostrings_2.78.0       S7_1.0.0                fastmap_1.2.0          
 #>  [7] lazyeval_0.2.3          XML_3.99-0.25           digest_0.6.39          
 #> [10] lifecycle_1.0.5         cluster_2.1.8.2         ProtGenerics_1.42.0    
-#> [13] survival_3.8-6          KEGGREST_1.50.0         RSQLite_3.53.3         
+#> [13] survival_3.8-6          KEGGREST_1.50.0         RSQLite_3.54.1         
 #> [16] magrittr_2.0.5          genefilter_1.92.0       compiler_4.5.3         
 #> [19] rlang_1.3.0             sass_0.5.0              tools_4.5.3            
 #> [22] igraph_2.3.4            yaml_2.3.12             corrplot_0.95          
@@ -460,7 +460,7 @@ sessionInfo()
 #> [40] MASS_7.3-65             cli_3.6.6               rmarkdown_2.32         
 #> [43] crayon_1.5.3            ragg_1.5.2              otel_0.3.0             
 #> [46] robustbase_0.99-7       httr_1.4.9              reshape2_1.4.5         
-#> [49] BiocBaseUtils_1.12.0    DBI_1.3.0               cachem_1.1.0           
+#> [49] BiocBaseUtils_1.12.0    DBI_1.4.0               cachem_1.1.0           
 #> [52] stringr_1.6.0           splines_4.5.3           AnnotationDbi_1.72.0   
 #> [55] AnnotationFilter_1.34.0 XVector_0.50.0          vctrs_0.7.3            
 #> [58] Matrix_1.7-4            jsonlite_2.0.0          naniar_1.1.0           
@@ -473,7 +473,7 @@ sessionInfo()
 #> [79] evaluate_1.0.5          lattice_0.22-9          backports_1.5.1        
 #> [82] png_0.1-9               memoise_2.0.1           bslib_0.12.0           
 #> [85] Rcpp_1.1.2              checkmate_2.3.4         SparseArray_1.10.10    
-#> [88] xfun_0.62               MsCoreUtils_1.22.1      fs_2.1.0               
+#> [88] xfun_0.63               MsCoreUtils_1.22.1      fs_2.1.0               
 #> [91] pkgconfig_2.0.3
 ```
 

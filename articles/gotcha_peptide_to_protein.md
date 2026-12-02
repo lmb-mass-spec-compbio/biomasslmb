@@ -383,7 +383,7 @@ sessionInfo()
 #>   [9] digest_0.6.39               lifecycle_1.0.5            
 #>  [11] cluster_2.1.8.2             ProtGenerics_1.42.0        
 #>  [13] survival_3.8-6              KEGGREST_1.50.0            
-#>  [15] RSQLite_3.53.3              magrittr_2.0.5             
+#>  [15] RSQLite_3.54.1              magrittr_2.0.5             
 #>  [17] genefilter_1.92.0           compiler_4.5.3             
 #>  [19] rlang_1.3.0                 sass_0.5.0                 
 #>  [21] tools_4.5.3                 igraph_2.3.4               
@@ -403,7 +403,7 @@ sessionInfo()
 #>  [49] generics_0.1.4              otel_0.3.0                 
 #>  [51] robustbase_0.99-7           httr_1.4.9                 
 #>  [53] reshape2_1.4.5              BiocBaseUtils_1.12.0       
-#>  [55] DBI_1.3.0                   cachem_1.1.0               
+#>  [55] DBI_1.4.0                   cachem_1.1.0               
 #>  [57] stringr_1.6.0               splines_4.5.3              
 #>  [59] AnnotationDbi_1.72.0        AnnotationFilter_1.34.0    
 #>  [61] XVector_0.50.0              matrixStats_1.5.0          
@@ -425,7 +425,7 @@ sessionInfo()
 #>  [93] backports_1.5.1             png_0.1-9                  
 #>  [95] memoise_2.0.1               bslib_0.12.0               
 #>  [97] Rcpp_1.1.2                  checkmate_2.3.4            
-#>  [99] SparseArray_1.10.10         xfun_0.62                  
+#>  [99] SparseArray_1.10.10         xfun_0.63                  
 #> [101] MsCoreUtils_1.22.1          fs_2.1.0                   
 #> [103] MatrixGenerics_1.22.0       pkgconfig_2.0.3
 ```

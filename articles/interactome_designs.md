@@ -910,16 +910,16 @@ sessionInfo()
 #> [17] matrixStats_1.5.0          
 #> 
 #> loaded via a namespace (and not attached):
-#>   [1] DBI_1.3.0               gridExtra_2.3.1         sandwich_3.1-3         
+#>   [1] DBI_1.4.0               gridExtra_2.3.1         sandwich_3.1-3         
 #>   [4] rlang_1.3.0             magrittr_2.0.5          clue_0.3-68            
-#>   [7] otel_0.3.0              compiler_4.5.3          RSQLite_3.53.3         
+#>   [7] otel_0.3.0              compiler_4.5.3          RSQLite_3.54.1         
 #>  [10] png_0.1-9               systemfonts_1.3.4       vctrs_0.7.3            
 #>  [13] reshape2_1.4.5          stringr_1.6.0           ProtGenerics_1.42.0    
 #>  [16] pkgconfig_2.0.3         crayon_1.5.3            fastmap_1.2.0          
 #>  [19] backports_1.5.1         XVector_0.50.0          labeling_0.4.3         
 #>  [22] rmarkdown_2.32          UpSetR_1.4.1            visdat_0.6.1           
 #>  [25] ragg_1.5.2              purrr_1.2.2             bit_4.6.0              
-#>  [28] xfun_0.62               cachem_1.1.0            jsonlite_2.0.0         
+#>  [28] xfun_0.63               cachem_1.1.0            jsonlite_2.0.0         
 #>  [31] gmm_1.9-1               blob_1.3.0              DelayedArray_0.36.1    
 #>  [34] cluster_2.1.8.2         R6_2.6.1                bslib_0.12.0           
 #>  [37] stringi_1.8.9           RColorBrewer_1.1-3      genefilter_1.92.0      

@@ -67,7 +67,7 @@ plot_missing_SN_per_sample <- function(obj,
     tibble::rownames_to_column('PSM_id') %>%
     gather(key='sample', value="value", -"PSM_id") %>%
     merge(rowData(obj)[,sn_column, drop=FALSE], by.x='PSM_id', by.y='row.names') %>%
-    filter(is.finite(Average.Reporter.SN))
+    filter(is.finite(.data[[sn_column]]))
 
   sn_per_sample$binned_sn <- cutr::cutf2(sn_per_sample[[sn_column]], g=bins, digits=1)
 

@@ -251,6 +251,76 @@ tmt_qf_2plex[["protein"]] <- protein_se
 colData(tmt_qf_2plex[["protein"]])[1:3, ]
 ```
 
+# Checking for a plex effect left after bridge correction
+
+**Bridge correction with one bridge channel per plex does not remove the plex effect; it replaces it with the measurement noise of the bridge channel.** Each plex is shifted, protein by protein, by the difference between its bridge channel and the bridges' average. The bridge channel's own technical noise is part of that difference, and is subtracted from every sample in the plex along with the true offset. What remains is a smaller per-protein offset, shared by all samples in a plex, whose variance between two plexes is twice the technical variance of a single channel. Replicates within a plex share it and so cannot see it, and a PCA that no longer separates on plex can still be hiding it.
+
+It can be measured whenever a condition has replicates in more than one plex, because a difference between replicates of the same condition in different plexes is then partly plex. Every genotype × time group in this experiment has replicates in both plexes, so a plex term can be estimated alongside the biology. The test needs a protein to be quantified in both plexes, so it uses the proteins with no missing values.
+
+```{r}
+library(limma)
+
+protein_tested <- tmt_qf_2plex[["protein"]]
+protein_tested <- protein_tested[complete.cases(assay(protein_tested)), ]
+
+design_df <- data.frame(
+  Plex = factor(protein_tested$Plex),
+  Genotype = factor(protein_tested$Genotype),
+  Time = relevel(factor(protein_tested$Time), ref = "0h"))
+
+fit_plex <- eBayes(lmFit(
+  assay(protein_tested),
+  model.matrix(~ Plex + Genotype * Time, data = design_df)))
+
+plex_tt <- topTable(fit_plex, coef = "Plex2", number = Inf, sort.by = "none")
+
+c(proteins = nrow(plex_tt), plex_effect = sum(plex_tt$adj.P.Val < 0.05))
+```
+
+If bridge correction had removed the plex effect entirely, the p-values for the plex coefficient would be uniform, with about 5% below 0.05. **`r sum(plex_tt$adj.P.Val < 0.05)` of `r nrow(plex_tt)` proteins have a plex effect at a BH-adjusted p-value below 0.05**, and `limma::propTrueNull` estimates that only `r round(100 * propTrueNull(plex_tt$P.Value))`% of proteins have none.
+
+```{r, fig.height=3.5, fig.width=5, out.width="60%"}
+ggplot(plex_tt, aes(P.Value)) +
+  geom_histogram(breaks = seq(0, 1, 0.05)) +
+  theme_biomasslmb() +
+  labs(x = "p-value for the plex coefficient", y = "Proteins")
+```
+
+The size of the offset matters more than its significance. The spread of the estimated plex coefficients across proteins is the spread of the true offsets plus estimation error, so subtracting the mean squared standard error leaves the variance of the offset itself, which can be compared with the variance between replicates.
+
+```{r}
+plex_se <- fit_plex$stdev.unscaled[, "Plex2"] * sqrt(fit_plex$s2.post)
+
+c(offset_variance = var(plex_tt$logFC) - mean(plex_se^2),
+  replicate_variance = median(fit_plex$sigma^2))
+```
+
+**The offset left by bridge correction is larger than the variance between replicates.** Bridge correction removes most of the plex effect, as the PCA above shows, but a protein's abundance still differs between the two plexes by a log2 offset with a variance of `r signif(var(plex_tt$logFC) - mean(plex_se^2), 2)`, against `r signif(median(fit_plex$sigma^2), 2)` between replicates. Half the offset variance, `r signif((var(plex_tt$logFC) - mean(plex_se^2)) / 2, 2)`, is the technical variance of one bridge channel implied by the explanation above, and that is consistent with replicates of a cell line differing mostly by technical noise.
+
+What leaving the offset out of the model costs depends on how the conditions are spread across the plexes. Here every group is split across both, so the offset is counted as replicate noise and costs power:
+
+```{r}
+fit_no_plex <- eBayes(lmFit(
+  assay(protein_tested),
+  model.matrix(~ Genotype * Time, data = design_df)))
+
+n_24h <- function(fit) {
+  sum(topTable(fit, coef = "Time24h", number = Inf)$adj.P.Val < 0.05)
+}
+
+c(without_plex = n_24h(fit_no_plex), with_plex = n_24h(fit_plex))
+```
+
+Where a contrast falls mostly within one plex — one treatment per plex, say — the same offset is no longer averaged out but added to the difference between conditions, and an analysis without a plex term reports it as biology with p-values that are too small.
+
+The options, and what each costs:
+
+- **Include `Plex` in the design matrix.** This costs one residual degree of freedom per extra plex and is what this experiment needs. It is only possible when at least one condition has replicates in more than one plex, and the plex offsets then rest on those replicates alone — with one or two such samples per plex, every comparison between plexes inherits their noise.
+- **Use more than one shared reference per plex.** Averaging two bridge channels halves the technical noise carried into each plex, and so halves the leftover offset variance. It costs a second channel per plex and has to be planned before labelling.
+- **For analyses that use the corrected matrix directly** — PCA, clustering, a heatmap — the offset stays in the values. `limma::removeBatchEffect` with `batch = Plex` removes it for display, using the same plex term, but the result cannot be passed back into a statistical test without double-counting the plex term.
+
+When no condition has replicates in more than one plex, the offset cannot be estimated from the samples. A sample labelled in two plexes and left out of the bridge correction measures it directly: the difference between its two channels is technical, and its variance is the offset variance plus the technical noise of the two channels themselves.
+
 # If there is no bridge channel
 
 Bridge channels cost one channel per plex, and experiments do arrive without them. The usual alternative is internal reference scaling: use each plex's own channels as the per-protein reference in place of the bridge, which is `bridge_cols = rep(TRUE, ncol(protein_joined))`. This assumes that the average sample is equivalent in every plex, which holds when the conditions are balanced across plexes and fails when they are not — an unbalanced split can remove the biological difference along with the plex effect. Including plex as a term in the `limma` design matrix is another option, and models the plex offset rather than removing it, but it cannot be used for analyses that need a corrected quantification matrix.
@@ -260,7 +330,7 @@ If you are still designing the experiment, include a bridge channel: it makes th
 
 # Where to go next
 
-The bridge-normalised protein-level abundances are ready for the exploration and testing described in the [data exploration and statistical testing](exploration_and_statistical_testing.html) vignette. Include `Plex` among the variables you inspect there: bridge correction should have removed the plex effect, and a PCA still separating on plex means it did not.
+The bridge-normalised protein-level abundances are ready for the exploration and testing described in the [data exploration and statistical testing](exploration_and_statistical_testing.html) vignette. Include `Plex` among the variables you inspect there, and in the design matrix wherever the conditions allow it: bridge correction leaves a smaller plex offset behind, as shown above, and a PCA still separating clearly on plex means the correction itself failed.
 
 # Getting help
 

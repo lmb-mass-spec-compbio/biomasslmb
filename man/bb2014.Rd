@@ -8,21 +8,42 @@ using external screening p-values (e.g., F-test p-values)}
 bb2014(mtx_p, p_screen, alpha = 0.05)
 }
 \arguments{
-\item{mtx_p}{Matrix of raw p-values (families x hypotheses)}
+\item{mtx_p}{Matrix of raw p-values (families x hypotheses). \code{NA}
+p-values are left out of the within-family adjustment and returned as \code{NA}.}
 
-\item{p_screen}{Vector of screening p-values (one per family)}
+\item{p_screen}{Vector of screening p-values (one per family). Families with
+an \code{NA} screening p-value are treated as not tested: they do not count
+towards \code{m} and their \code{adj_p} values are \code{NA}.}
 
-\item{alpha}{Target FDR level across selected families}
+\item{alpha}{FDR level used to report \code{selected} and \code{alpha_star}}
 }
 \value{
 A list with:
 \itemize{
-\item adj_p: matrix of adjusted p-values (NA for unselected families)
-\item selected: integer indices of selected families
-\item alpha_star: the B&B reduced alpha
+\item adj_p: matrix of adjusted p-values, with the dimensions of \code{mtx_p}
+\item selected: integer indices of the families selected at \code{alpha}. Use this
+to tell families which failed screening from those which were screened in
+but have no rejected hypotheses
+\item alpha_star: the within-family level at \code{alpha}, \code{alpha * R / m}
 }
 }
 \description{
-Benjamini & Bogomolov (2014) selective-inference adjustment
-using external screening p-values (e.g., F-test p-values)
+The procedure at level \code{a} has two steps. Families are selected by applying
+BH to \code{p_screen} at \code{a}. Within each of the \code{R} selected families, out of \code{m}
+tested, BH is applied at the reduced level \code{a * R / m}.
+}
+\details{
+The adjusted p-value of a hypothesis is the smallest level \code{a} at which these
+two steps reject it. Compare \code{adj_p} with any FDR level: \code{adj_p <= alpha}
+gives exactly the rejections of the procedure run at \code{alpha}. \code{adj_p} does
+not depend on the \code{alpha} argument, and every family with a screening p-value
+has values, including those not selected at \code{alpha}, for which \code{adj_p}
+exceeds \code{alpha}.
+}
+\examples{
+mtx_p <- matrix(c(0.001, 0.02, 0.4, 0.6), nrow = 2,
+                dimnames = list(c("f1", "f2"), c("h1", "h2")))
+p_screen <- c(f1 = 0.001, f2 = 0.5)
+res <- bb2014(mtx_p, p_screen)
+res$adj_p <= 0.05
 }

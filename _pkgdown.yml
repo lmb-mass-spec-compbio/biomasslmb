@@ -228,6 +228,7 @@ reference:
   - tmt_qf
   - tmt_qf_mq
   - tmt_qf_factorial
+  - tmt_qf_2plex
   - lfq_qf
   - lfq_qf_turboid
   - dia_qf

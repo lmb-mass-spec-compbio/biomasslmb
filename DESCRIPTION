@@ -1,6 +1,6 @@
 Package: biomasslmb
 Title: LMB Proteomics Data Analysis 
-Version: 0.1.0
+Version: 0.2.0
 Authors@R: c(
     person(given = "Tom", family = "Smith", role = c("aut", "cre"),
            email = "tsmith@mrclmb.ac.uk", comment = c(ORCID = "0000-0002-0697-8777"))

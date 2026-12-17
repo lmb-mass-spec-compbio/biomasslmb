@@ -1311,23 +1311,23 @@ sessionInfo()
 #> 
 #> other attached packages:
 #>  [1] limma_3.66.0                dplyr_1.2.1                
-#>  [3] ggplot2_4.0.4               biomasslmb_0.1.0           
+#>  [3] ggplot2_4.0.5               biomasslmb_0.2.0           
 #>  [5] QFeatures_1.20.0            MultiAssayExperiment_1.36.2
 #>  [7] SummarizedExperiment_1.40.0 Biobase_2.70.0             
 #>  [9] GenomicRanges_1.62.1        Seqinfo_1.0.0              
 #> [11] IRanges_2.44.0              S4Vectors_0.48.1           
 #> [13] BiocGenerics_0.56.0         generics_0.1.4             
-#> [15] MatrixGenerics_1.22.0       matrixStats_1.5.0          
+#> [15] MatrixGenerics_1.22.0       matrixStats_1.6.0          
 #> 
 #> loaded via a namespace (and not attached):
 #>  [1] DBI_1.4.0               rlang_1.3.0             magrittr_2.0.5         
 #>  [4] clue_0.3-68             cleaver_1.48.0          otel_0.3.0             
 #>  [7] compiler_4.5.3          RSQLite_3.54.1          png_0.1-9              
-#> [10] systemfonts_1.3.4       vctrs_0.7.3             reshape2_1.4.5         
+#> [10] systemfonts_1.3.6       vctrs_0.7.4             reshape2_1.4.5         
 #> [13] stringr_1.6.0           ProtGenerics_1.42.0     pkgconfig_2.0.3        
 #> [16] crayon_1.5.3            fastmap_1.2.0           backports_1.5.1        
 #> [19] XVector_0.50.0          labeling_0.4.3          rmarkdown_2.32         
-#> [22] visdat_0.6.1            ragg_1.5.2              purrr_1.2.2            
+#> [22] visdat_0.6.1            ragg_1.6.0              purrr_1.3.0            
 #> [25] bit_4.6.0               xfun_0.63               cachem_1.1.0           
 #> [28] jsonlite_2.0.0          blob_1.3.0              DelayedArray_0.36.1    
 #> [31] cluster_2.1.8.2         R6_2.6.1                bslib_0.12.0           
@@ -1337,7 +1337,7 @@ sessionInfo()
 #> [43] igraph_2.3.4            tidyselect_1.2.1        abind_1.4-8            
 #> [46] yaml_2.3.12             lattice_0.22-9          tibble_3.3.1           
 #> [49] plyr_1.8.9              withr_3.0.3             KEGGREST_1.50.0        
-#> [52] S7_1.0.0                evaluate_1.0.5          uniprotREST_1.0.0      
+#> [52] S7_1.0.1                evaluate_1.0.5          uniprotREST_1.0.0      
 #> [55] desc_1.4.3              survival_3.8-6          Biostrings_2.78.0      
 #> [58] pillar_1.11.1           corrplot_0.95           checkmate_2.3.4        
 #> [61] scales_1.4.0            xtable_1.8-8            glue_1.8.1             
@@ -1350,7 +1350,7 @@ sessionInfo()
 #> [82] digest_0.6.39           SparseArray_1.10.10     htmlwidgets_1.6.4      
 #> [85] farver_2.1.2            memoise_2.0.1           htmltools_0.5.9        
 #> [88] pkgdown_2.2.1           lifecycle_1.0.5         httr_1.4.9             
-#> [91] statmod_1.5.2           bit64_4.8.6             MASS_7.3-65
+#> [91] statmod_1.5.3           bit64_4.8.6             MASS_7.3-65
 ```
 
 Frankenfield, Ashley M., Jiawei Ni, Mustafa Ahmed, and Ling Hao. 2022.

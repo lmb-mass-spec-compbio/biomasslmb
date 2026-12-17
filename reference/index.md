@@ -356,6 +356,10 @@ the articles, so that every example can be run without your own data.
 - [`tmt_qf_factorial`](https://lmb-mass-spec-compbio.github.io/biomasslmb/reference/tmt_qf_factorial.md)
   : Protein-level abundances for the TMT factorial experiment
 
+- [`tmt_qf_2plex`](https://lmb-mass-spec-compbio.github.io/biomasslmb/reference/tmt_qf_2plex.md)
+  : Bridge-corrected protein-level abundances for the two-plex TMT
+  experiment
+
 - [`lfq_qf`](https://lmb-mass-spec-compbio.github.io/biomasslmb/reference/lfq_qf.md)
   : LFQ-DDA data
 

@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">biomasslmb</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -86,7 +86,7 @@
       <h1>Data exploration and statistical testing</h1>
                         <h4 data-toc-skip class="author">Tom Smith</h4>
             
-            <h4 data-toc-skip class="date">2026-12-02</h4>
+            <h4 data-toc-skip class="date">2026-12-17</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/lmb-mass-spec-compbio/biomasslmb/blob/main/vignettes/exploration_and_statistical_testing.Rmd" class="external-link"><code>vignettes/exploration_and_statistical_testing.Rmd</code></a></small>
       <div class="d-none name"><code>exploration_and_statistical_testing.Rmd</code></div>
@@ -97,18 +97,20 @@
 <p>Once protein-level abundances have been QCed, filtered and
 summarised, the next step is to explore the data with respect to the
 experimental design, then test for differential abundance between
-conditions. Below, that process is worked through three times, using
+conditions. Below, that process is worked through four times, using
 datasets carried over from the QC vignettes: first with
 <code>dia_qf</code> (Part A), an LFQ-DIA whole-proteome comparison of
 blood plasma from MPXV-infected and healthy individuals; then with
 <code>tmt_qf_mq</code> (Part B), a TMT immunoprecipitation comparing a
 bait pulldown (<code>IP</code>) against a <code>Control</code> pulldown;
-and finally with <code>tmt_qf_factorial</code> (Part C), a TMT
-experiment with two crossed factors rather than one. Each design calls
-for different choices at the testing stage — an enrichment design
-changes what counts as a meaningful fold change, and a second factor
-changes what the model should contain and what its coefficients
-mean.</p>
+then with <code>tmt_qf_factorial</code> (Part C), a TMT experiment with
+two crossed factors rather than one; and finally with
+<code>tmt_qf_2plex</code> (Part D), a TMT experiment spread over two
+plexes. Each design calls for different choices at the testing stage —
+an enrichment design changes what counts as a meaningful fold change, a
+second factor changes what the model should contain and what its
+coefficients mean, and a second plex adds a source of variance that is
+not part of the biology.</p>
 <div class="section level2">
 <h2 id="load-required-packages">Load required packages<a class="anchor" aria-label="anchor" href="#load-required-packages"></a>
 </h2>
@@ -122,7 +124,8 @@ mean.</p>
 <span></span>
 <span><span class="va">dia_qf</span> <span class="op">&lt;-</span> <span class="fu">biomasslmb</span><span class="fu">::</span><span class="va"><a href="../reference/dia_qf.html">dia_qf</a></span></span>
 <span><span class="va">tmt_qf_mq</span> <span class="op">&lt;-</span> <span class="fu">biomasslmb</span><span class="fu">::</span><span class="va"><a href="../reference/tmt_qf_mq.html">tmt_qf_mq</a></span></span>
-<span><span class="va">tmt_qf_factorial</span> <span class="op">&lt;-</span> <span class="fu">biomasslmb</span><span class="fu">::</span><span class="va"><a href="../reference/tmt_qf_factorial.html">tmt_qf_factorial</a></span></span></code></pre></div>
+<span><span class="va">tmt_qf_factorial</span> <span class="op">&lt;-</span> <span class="fu">biomasslmb</span><span class="fu">::</span><span class="va"><a href="../reference/tmt_qf_factorial.html">tmt_qf_factorial</a></span></span>
+<span><span class="va">tmt_qf_2plex</span> <span class="op">&lt;-</span> <span class="fu">biomasslmb</span><span class="fu">::</span><span class="va"><a href="../reference/tmt_qf_2plex.html">tmt_qf_2plex</a></span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="part-a-lfq-dia-whole-proteome-comparison">Part A: LFQ-DIA whole-proteome comparison<a class="anchor" aria-label="anchor" href="#part-a-lfq-dia-whole-proteome-comparison"></a>
@@ -1167,6 +1170,307 @@ hours.</p>
 </div>
 </div>
 <div class="section level2">
+<h2 id="part-d-a-design-spread-over-two-plexes">Part D: a design spread over two plexes<a class="anchor" aria-label="anchor" href="#part-d-a-design-spread-over-two-plexes"></a>
+</h2>
+<p><code>tmt_qf_2plex</code> is the experiment from <a href="TMT_multiplex.html">multi-plex TMT</a>: three cell lines
+(<code>WT</code> and two knockouts) at three timepoints after a drug
+treatment, three replicates each, labelled over two TMTpro plexes and
+brought onto a common scale by bridge correction. Bridge correction
+removes most of the plex effect but <a href="TMT_multiplex.html#checking-for-a-plex-effect-left-after-bridge-correction">leaves
+a smaller offset behind</a> — the bridge channel’s own measurement
+noise, shared by every sample in its plex.</p>
+<p>Part C asked what leaving a known factor out of the model costs. This
+part asks the same question of <code>Plex</code>, which differs from
+<code>genotype</code> in two ways: it is not a factor anyone wants to
+test, and it is not balanced against the factors that are.</p>
+<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">plex_prot</span> <span class="op">&lt;-</span> <span class="fu">assay</span><span class="op">(</span><span class="va">tmt_qf_2plex</span><span class="op">[[</span><span class="st">'protein'</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">design_2plex</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>  Plex <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">tmt_qf_2plex</span><span class="op">[[</span><span class="st">'protein'</span><span class="op">]</span><span class="op">]</span><span class="op">$</span><span class="va">Plex</span><span class="op">)</span>,</span>
+<span>  Genotype <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">tmt_qf_2plex</span><span class="op">[[</span><span class="st">'protein'</span><span class="op">]</span><span class="op">]</span><span class="op">$</span><span class="va">Genotype</span>,</span>
+<span>                    levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">'WT'</span>, <span class="st">'KO1'</span>, <span class="st">'KO2'</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  Time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">tmt_qf_2plex</span><span class="op">[[</span><span class="st">'protein'</span><span class="op">]</span><span class="op">]</span><span class="op">$</span><span class="va">Time</span>,</span>
+<span>                levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">'0h'</span>, <span class="st">'1h'</span>, <span class="st">'24h'</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">design_2plex</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/count.html" class="external-link">count</a></span><span class="op">(</span><span class="va">Genotype</span>, <span class="va">Time</span>, <span class="va">Plex</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
+<span>  <span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_wider.html" class="external-link">pivot_wider</a></span><span class="op">(</span>names_from <span class="op">=</span> <span class="va">Plex</span>, values_from <span class="op">=</span> <span class="va">n</span>, names_prefix <span class="op">=</span> <span class="st">'Plex '</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
+<span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span>caption <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span></span>
+<span>    <span class="st">'Table D1. Replicates of each genotype × time group in each plex.'</span>,</span>
+<span>    <span class="st">'Every group is in both plexes, but always split 1:2 or 2:1.'</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<table class="table">
+<caption>Table D1. Replicates of each genotype × time group in each
+plex. Every group is in both plexes, but always split 1:2 or
+2:1.</caption>
+<thead><tr class="header">
+<th align="left">Genotype</th>
+<th align="left">Time</th>
+<th align="right">Plex 1</th>
+<th align="right">Plex 2</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left">WT</td>
+<td align="left">0h</td>
+<td align="right">1</td>
+<td align="right">2</td>
+</tr>
+<tr class="even">
+<td align="left">WT</td>
+<td align="left">1h</td>
+<td align="right">1</td>
+<td align="right">2</td>
+</tr>
+<tr class="odd">
+<td align="left">WT</td>
+<td align="left">24h</td>
+<td align="right">2</td>
+<td align="right">1</td>
+</tr>
+<tr class="even">
+<td align="left">KO1</td>
+<td align="left">0h</td>
+<td align="right">1</td>
+<td align="right">2</td>
+</tr>
+<tr class="odd">
+<td align="left">KO1</td>
+<td align="left">1h</td>
+<td align="right">2</td>
+<td align="right">1</td>
+</tr>
+<tr class="even">
+<td align="left">KO1</td>
+<td align="left">24h</td>
+<td align="right">2</td>
+<td align="right">1</td>
+</tr>
+<tr class="odd">
+<td align="left">KO2</td>
+<td align="left">0h</td>
+<td align="right">1</td>
+<td align="right">2</td>
+</tr>
+<tr class="even">
+<td align="left">KO2</td>
+<td align="left">1h</td>
+<td align="right">2</td>
+<td align="right">1</td>
+</tr>
+<tr class="odd">
+<td align="left">KO2</td>
+<td align="left">24h</td>
+<td align="right">2</td>
+<td align="right">1</td>
+</tr>
+</tbody>
+</table>
+<p>Every group has replicates in both plexes, which is what makes a plex
+term estimable at all. The splits line up with time, though: plex 2
+holds two of the three replicates of every 0 hour group and one of the
+three of every 24 hour group. Genotype is spread more evenly, differing
+only at 1 hour, where <code>WT</code> has two replicates in plex 2 and
+the knockouts have one.</p>
+<p>A protein quantified in one plex only cannot separate plex from
+biology, so the comparison uses the proteins quantified in both. Each
+question is fitted with and without <code>Plex</code>.</p>
+<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">plex_prot</span> <span class="op">&lt;-</span> <span class="va">plex_prot</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/stats/complete.cases.html" class="external-link">complete.cases</a></span><span class="op">(</span><span class="va">plex_prot</span><span class="op">)</span>, <span class="op">]</span></span>
+<span></span>
+<span><span class="va">fit_2plex</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">formula</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/limma/man/ebayes.html" class="external-link">eBayes</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/limma/man/lmFit.html" class="external-link">lmFit</a></span><span class="op">(</span><span class="va">plex_prot</span>, <span class="fu"><a href="https://rdrr.io/r/stats/model.matrix.html" class="external-link">model.matrix</a></span><span class="op">(</span><span class="va">formula</span>, data <span class="op">=</span> <span class="va">design_2plex</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>         trend <span class="op">=</span> <span class="cn">TRUE</span>, robust <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="va">without_plex</span> <span class="op">&lt;-</span> <span class="fu">fit_2plex</span><span class="op">(</span><span class="op">~</span> <span class="va">Genotype</span> <span class="op">+</span> <span class="va">Time</span><span class="op">)</span></span>
+<span><span class="va">with_plex</span> <span class="op">&lt;-</span> <span class="fu">fit_2plex</span><span class="op">(</span><span class="op">~</span> <span class="va">Plex</span> <span class="op">+</span> <span class="va">Genotype</span> <span class="op">+</span> <span class="va">Time</span><span class="op">)</span></span>
+<span><span class="va">without_plex_int</span> <span class="op">&lt;-</span> <span class="fu">fit_2plex</span><span class="op">(</span><span class="op">~</span> <span class="va">Genotype</span> <span class="op">*</span> <span class="va">Time</span><span class="op">)</span></span>
+<span><span class="va">with_plex_int</span> <span class="op">&lt;-</span> <span class="fu">fit_2plex</span><span class="op">(</span><span class="op">~</span> <span class="va">Plex</span> <span class="op">+</span> <span class="va">Genotype</span> <span class="op">*</span> <span class="va">Time</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">time_coefs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">'Time1h'</span>, <span class="st">'Time24h'</span><span class="op">)</span></span>
+<span><span class="va">genotype_coefs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">'GenotypeKO1'</span>, <span class="st">'GenotypeKO2'</span><span class="op">)</span></span>
+<span><span class="va">interaction_coefs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grep</a></span><span class="op">(</span><span class="st">':'</span>, <span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">with_plex_int</span><span class="op">$</span><span class="va">coefficients</span><span class="op">)</span>, value <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">tested_2plex</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">fit</span>, <span class="va">coef</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/limma/man/toptable.html" class="external-link">topTable</a></span><span class="op">(</span><span class="va">fit</span>, coef <span class="op">=</span> <span class="va">coef</span>, number <span class="op">=</span> <span class="cn">Inf</span>, sort.by <span class="op">=</span> <span class="st">'none'</span><span class="op">)</span></span>
+<span><span class="op">}</span></span></code></pre></div>
+<div class="section level3">
+<h3 id="what-the-plex-offset-looks-like-in-one-protein">What the plex offset looks like in one protein<a class="anchor" aria-label="anchor" href="#what-the-plex-offset-looks-like-in-one-protein"></a>
+</h3>
+<div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">plex_effect</span> <span class="op">&lt;-</span> <span class="fu">tested_2plex</span><span class="op">(</span><span class="va">with_plex</span>, <span class="st">'Plex2'</span><span class="op">)</span></span>
+<span><span class="va">genotype_without</span> <span class="op">&lt;-</span> <span class="fu">tested_2plex</span><span class="op">(</span><span class="va">without_plex</span>, <span class="va">genotype_coefs</span><span class="op">)</span></span>
+<span><span class="va">genotype_with</span> <span class="op">&lt;-</span> <span class="fu">tested_2plex</span><span class="op">(</span><span class="va">with_plex</span>, <span class="va">genotype_coefs</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Proteins with a genotype effect only once Plex is in the model; take the one</span></span>
+<span><span class="co"># with the strongest plex effect as the example</span></span>
+<span><span class="va">gained</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/which.html" class="external-link">which</a></span><span class="op">(</span><span class="va">genotype_with</span><span class="op">$</span><span class="va">adj.P.Val</span> <span class="op">&lt;</span> <span class="fl">0.05</span> <span class="op">&amp;</span> <span class="va">genotype_without</span><span class="op">$</span><span class="va">adj.P.Val</span> <span class="op">&gt;=</span> <span class="fl">0.05</span><span class="op">)</span></span>
+<span><span class="va">example_protein</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">rownames</a></span><span class="op">(</span><span class="va">plex_prot</span><span class="op">)</span><span class="op">[</span><span class="va">gained</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.min</a></span><span class="op">(</span><span class="va">plex_effect</span><span class="op">$</span><span class="va">P.Value</span><span class="op">[</span><span class="va">gained</span><span class="op">]</span><span class="op">)</span><span class="op">]</span><span class="op">]</span></span></code></pre></div>
+<div class="sourceCode" id="cb34"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="va">design_2plex</span>, abundance <span class="op">=</span> <span class="va">plex_prot</span><span class="op">[</span><span class="va">example_protein</span>, <span class="op">]</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">Time</span>, <span class="va">abundance</span>, colour <span class="op">=</span> <span class="va">Plex</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_point.html" class="external-link">geom_point</a></span><span class="op">(</span>size <span class="op">=</span> <span class="fl">2.5</span>, position <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/position_dodge.html" class="external-link">position_dodge</a></span><span class="op">(</span>width <span class="op">=</span> <span class="fl">0.4</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/facet_wrap.html" class="external-link">facet_wrap</a></span><span class="op">(</span><span class="op">~</span> <span class="va">Genotype</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="../reference/theme_biomasslmb.html">theme_biomasslmb</a></span><span class="op">(</span>base_size <span class="op">=</span> <span class="fl">10</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>x <span class="op">=</span> <span class="st">'Time'</span>, y <span class="op">=</span> <span class="st">'Protein abundance (log2)'</span><span class="op">)</span></span></code></pre></div>
+<div class="figure">
+<img src="exploration_and_statistical_testing_files/figure-html/unnamed-chunk-34-1.png" class="r-plt" alt="Figure D1. Q60843 in every sample, by genotype and timepoint. Within each group, the plex 2 samples sit below the plex 1 samples by roughly the same amount." width="85%"><p class="caption">
+Figure D1. Q60843 in every sample, by genotype and timepoint. Within
+each group, the plex 2 samples sit below the plex 1 samples by roughly
+the same amount.
+</p>
+</div>
+<p><strong>Without a plex term, the gap between the plexes is counted as
+disagreement between replicates.</strong> In Q60843, plex 2 sits 0.59
+log2 units below plex 1 within every genotype × time group (Figure D1).
+A model of genotype and time alone sees three replicates per group that
+disagree by that much and concludes the protein is noisy: the genotype
+test gives an adjusted p-value of 0.38. With <code>Plex</code> in the
+model, the gap is attributed to plex, the replicates agree, and the same
+test gives 0.014.</p>
+</div>
+<div class="section level3">
+<h3 id="what-it-does-across-the-proteome">What it does across the proteome<a class="anchor" aria-label="anchor" href="#what-it-does-across-the-proteome"></a>
+</h3>
+<p>The same thing happens, to a lesser degree, in every protein with a
+plex offset.</p>
+<div class="sourceCode" id="cb35"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>without <span class="op">=</span> <span class="va">without_plex</span><span class="op">$</span><span class="va">sigma</span>,</span>
+<span>           with <span class="op">=</span> <span class="va">with_plex</span><span class="op">$</span><span class="va">sigma</span>,</span>
+<span>           plex_effect <span class="op">=</span> <span class="va">plex_effect</span><span class="op">$</span><span class="va">adj.P.Val</span> <span class="op">&lt;</span> <span class="fl">0.05</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">without</span>, <span class="va">with</span>, colour <span class="op">=</span> <span class="va">plex_effect</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_abline.html" class="external-link">geom_abline</a></span><span class="op">(</span>slope <span class="op">=</span> <span class="fl">1</span>, intercept <span class="op">=</span> <span class="fl">0</span>, linetype <span class="op">=</span> <span class="fl">2</span>, colour <span class="op">=</span> <span class="st">'grey50'</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_point.html" class="external-link">geom_point</a></span><span class="op">(</span>alpha <span class="op">=</span> <span class="fl">0.7</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_continuous.html" class="external-link">scale_x_log10</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_continuous.html" class="external-link">scale_y_log10</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_manual.html" class="external-link">scale_colour_manual</a></span><span class="op">(</span>values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>`FALSE` <span class="op">=</span> <span class="st">'grey60'</span>, `TRUE` <span class="op">=</span> <span class="st">'#E69F00'</span><span class="op">)</span>,</span>
+<span>                      guide <span class="op">=</span> <span class="st">'none'</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="../reference/theme_biomasslmb.html">theme_biomasslmb</a></span><span class="op">(</span>base_size <span class="op">=</span> <span class="fl">10</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>x <span class="op">=</span> <span class="st">'Residual SD without Plex (log2)'</span>, y <span class="op">=</span> <span class="st">'Residual SD with Plex (log2)'</span><span class="op">)</span></span></code></pre></div>
+<div class="figure">
+<img src="exploration_and_statistical_testing_files/figure-html/unnamed-chunk-35-1.png" class="r-plt" alt="Figure D2. Residual standard deviation of each protein, fitted without and with Plex. Points below the line are proteins whose replicates agree more closely once the plex offset is modelled; orange points have a plex effect at a BH-adjusted p-value below 0.05." width="60%"><p class="caption">
+Figure D2. Residual standard deviation of each protein, fitted without
+and with Plex. Points below the line are proteins whose replicates agree
+more closely once the plex offset is modelled; orange points have a plex
+effect at a BH-adjusted p-value below 0.05.
+</p>
+</div>
+<p>The proteins with a plex effect fall well below the line, and the
+rest sit on it: adding the plex term costs a degree of freedom but takes
+nothing away from a protein that has no offset to remove. Every test is
+measured against this residual, so the counts move with it.</p>
+<div class="sourceCode" id="cb36"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">n_sig_2plex</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">fit</span>, <span class="va">coef</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu">tested_2plex</span><span class="op">(</span><span class="va">fit</span>, <span class="va">coef</span><span class="op">)</span><span class="op">$</span><span class="va">adj.P.Val</span> <span class="op">&lt;</span> <span class="fl">0.05</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>  Model <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">'Without Plex'</span>, <span class="st">'With Plex'</span><span class="op">)</span>,</span>
+<span>  Time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu">n_sig_2plex</span><span class="op">(</span><span class="va">without_plex</span>, <span class="va">time_coefs</span><span class="op">)</span>,</span>
+<span>           <span class="fu">n_sig_2plex</span><span class="op">(</span><span class="va">with_plex</span>, <span class="va">time_coefs</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  Genotype <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu">n_sig_2plex</span><span class="op">(</span><span class="va">without_plex</span>, <span class="va">genotype_coefs</span><span class="op">)</span>,</span>
+<span>               <span class="fu">n_sig_2plex</span><span class="op">(</span><span class="va">with_plex</span>, <span class="va">genotype_coefs</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  `Genotype × time` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu">n_sig_2plex</span><span class="op">(</span><span class="va">without_plex_int</span>, <span class="va">interaction_coefs</span><span class="op">)</span>,</span>
+<span>                        <span class="fu">n_sig_2plex</span><span class="op">(</span><span class="va">with_plex_int</span>, <span class="va">interaction_coefs</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  `Median residual SD` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/median.html" class="external-link">median</a></span><span class="op">(</span><span class="va">without_plex</span><span class="op">$</span><span class="va">sigma</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/stats/median.html" class="external-link">median</a></span><span class="op">(</span><span class="va">with_plex</span><span class="op">$</span><span class="va">sigma</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  check.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
+<span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span>digits <span class="op">=</span> <span class="fl">3</span>, caption <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span></span>
+<span>    <span class="st">'Table D2. Proteins, of the '</span>, <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">plex_prot</span><span class="op">)</span>, <span class="st">' quantified in both '</span>,</span>
+<span>    <span class="st">'plexes, with an effect at a BH-adjusted p-value below 0.05. Time and '</span>,</span>
+<span>    <span class="st">'genotype are F-tests in the additive model, genotype × time is the F-test '</span>,</span>
+<span>    <span class="st">'on the interaction terms of the interaction model; each row adds Plex to '</span>,</span>
+<span>    <span class="st">'both models or neither.'</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<table class="table">
+<caption>Table D2. Proteins, of the 239 quantified in both plexes, with
+an effect at a BH-adjusted p-value below 0.05. Time and genotype are
+F-tests in the additive model, genotype × time is the F-test on the
+interaction terms of the interaction model; each row adds Plex to both
+models or neither.</caption>
+<thead><tr class="header">
+<th align="left">Model</th>
+<th align="right">Time</th>
+<th align="right">Genotype</th>
+<th align="right">Genotype × time</th>
+<th align="right">Median residual SD</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left">Without Plex</td>
+<td align="right">166</td>
+<td align="right">102</td>
+<td align="right">3</td>
+<td align="right">0.141</td>
+</tr>
+<tr class="even">
+<td align="left">With Plex</td>
+<td align="right">167</td>
+<td align="right">118</td>
+<td align="right">9</td>
+<td align="right">0.126</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Including <code>Plex</code> costs one degree of freedom and
+finds more of every kind of effect, most of all where the effect is
+small.</strong> The time effect reaches most of the proteome, and a
+change that large is detected whatever the noise. The genotype
+differences are smaller and gain 16 proteins. The interaction terms gain
+the most in proportion: each is a difference between differences resting
+on a few samples, so it has the least margin for extra noise.</p>
+</div>
+<div class="section level3">
+<h3 id="why-the-estimates-move-as-well">Why the estimates move as well<a class="anchor" aria-label="anchor" href="#why-the-estimates-move-as-well"></a>
+</h3>
+<p>In Part C, the design was balanced, so leaving <code>genotype</code>
+out changed the noise and not the fold changes. Here the fold changes
+move too, and by an amount set entirely by the design.</p>
+<div class="sourceCode" id="cb37"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">shift_df</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">'Time24h'</span>, <span class="st">'GenotypeKO1'</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">coef</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>coef <span class="op">=</span> <span class="va">coef</span>,</span>
+<span>             plex_offset <span class="op">=</span> <span class="va">with_plex</span><span class="op">$</span><span class="va">coefficients</span><span class="op">[</span>, <span class="st">'Plex2'</span><span class="op">]</span>,</span>
+<span>             shift <span class="op">=</span> <span class="va">without_plex</span><span class="op">$</span><span class="va">coefficients</span><span class="op">[</span>, <span class="va">coef</span><span class="op">]</span> <span class="op">-</span></span>
+<span>               <span class="va">with_plex</span><span class="op">$</span><span class="va">coefficients</span><span class="op">[</span>, <span class="va">coef</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="op">}</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>coef <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">coef</span>, levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">'Time24h'</span>, <span class="st">'GenotypeKO1'</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">shift_df</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">plex_offset</span>, <span class="va">shift</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_abline.html" class="external-link">geom_hline</a></span><span class="op">(</span>yintercept <span class="op">=</span> <span class="fl">0</span>, colour <span class="op">=</span> <span class="st">'grey70'</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_point.html" class="external-link">geom_point</a></span><span class="op">(</span>alpha <span class="op">=</span> <span class="fl">0.6</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/facet_wrap.html" class="external-link">facet_wrap</a></span><span class="op">(</span><span class="op">~</span> <span class="va">coef</span>, labeller <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/as_labeller.html" class="external-link">as_labeller</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>    Time24h <span class="op">=</span> <span class="st">'24 h vs 0 h'</span>, GenotypeKO1 <span class="op">=</span> <span class="st">'KO1 vs WT'</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="../reference/theme_biomasslmb.html">theme_biomasslmb</a></span><span class="op">(</span>base_size <span class="op">=</span> <span class="fl">10</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>x <span class="op">=</span> <span class="st">'Plex offset (plex 2 - plex 1, log2)'</span>,</span>
+<span>       y <span class="op">=</span> <span class="st">'Change in fold change\nwithout Plex (log2)'</span><span class="op">)</span></span></code></pre></div>
+<div class="figure">
+<img src="exploration_and_statistical_testing_files/figure-html/unnamed-chunk-37-1.png" class="r-plt" alt="Figure D3. How far each fold change moves when Plex is left out of the model, against the size of that protein's plex offset. Each point is a protein; the slope of each line is fixed by the design." width="85%"><p class="caption">
+Figure D3. How far each fold change moves when Plex is left out of the
+model, against the size of that protein’s plex offset. Each point is a
+protein; the slope of each line is fixed by the design.
+</p>
+</div>
+<p><strong>When a factor lines up with plex, leaving <code>Plex</code>
+out adds part of the plex offset to that factor’s fold changes.</strong>
+The points fall on straight lines (Figure D3). For 24 hours against 0
+hours, the slope is −1/3: plex 2 holds 3 of the 9 samples at 24 hours
+and 6 of the 9 at 0 hours, so without a plex term a third of each
+protein’s offset is read as an effect of time. For <code>KO1</code>
+against <code>WT</code>, plex 2 holds 4 of 9 samples against 5 of 9, and
+the slope is −1/9. A protein with a plex offset of 0.6 log2 units has
+its 24 hour fold change moved by 0.2 — larger than many of the changes
+being tested for. The bias is invisible in any single analysis, because
+nothing in the output of a model without <code>Plex</code> says it is
+there.</p>
+<p><strong>Where the conditions allow a plex term, include it.</strong>
+That recommendation rests on two things shown above: it costs one degree
+of freedom per extra plex, and leaving it out costs power when a factor
+is spread evenly across the plexes and biases the estimates when it is
+not. It does not cover a design in which a condition sits entirely
+within one plex — one treatment per plex, say — because the plex term is
+then not estimable, and the leftover offset is inseparable from the
+treatment effect. That case is set out in <a href="TMT_multiplex.html#checking-for-a-plex-effect-left-after-bridge-correction">multi-plex
+TMT</a>, and is best dealt with at the design stage.</p>
+</div>
+</div>
+<div class="section level2">
 <h2 id="reporting-the-result">Reporting the result<a class="anchor" aria-label="anchor" href="#reporting-the-result"></a>
 </h2>
 <p>A volcano plot is a summary, not the end goal. What gets used
@@ -1177,7 +1481,7 @@ a reader judge each row without re-running the analysis.</p>
 </h3>
 <p>Four kinds of column belong in it: the identifier, something
 human-readable, the statistics, and the evidence behind them.</p>
-<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb38"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">report</span> <span class="op">&lt;-</span> <span class="va">limma_results</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">Protein</span>, <span class="va">Genes</span>, <span class="va">logFC</span>, <span class="va">AveExpr</span>, <span class="va">P.Value</span>, <span class="va">adj.P.Val</span>,</span>
 <span>         <span class="va">n_quant_control</span>, <span class="va">n_quant_MPXV</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
@@ -1271,7 +1575,7 @@ from <code>limma_results</code> altogether, so a reader has no way to
 tell a protein that was quantified and found unchanged from one that
 never entered the model. Reporting them in the same file, flagged,
 prevents that being read as evidence of no change.</p>
-<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb39"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">untested</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://generics.r-lib.org/reference/setops.html" class="external-link">setdiff</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">rownames</a></span><span class="op">(</span><span class="va">dia_prot</span><span class="op">[[</span><span class="st">'protein'</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>, <span class="va">limma_results</span><span class="op">$</span><span class="va">Protein</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">untested_report</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
@@ -1287,7 +1591,7 @@ prevents that being read as evidence of no change.</p>
 than leaving the reader to apply their own cutoff to the adjusted
 p-values, since the fold-change threshold used by <code>treat</code> is
 already baked into them and is not recoverable from the table.</p>
-<div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb40"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">report</span><span class="op">$</span><span class="va">significant</span> <span class="op">&lt;-</span> <span class="va">report</span><span class="op">$</span><span class="va">adj.P.Val</span> <span class="op">&lt;</span> <span class="fl">0.05</span></span></code></pre></div>
 </div>
 <div class="section level3">
@@ -1296,19 +1600,19 @@ already baked into them and is not recoverable from the table.</p>
 <p><code>openxlsx</code> writes a workbook with one sheet per data
 frame, which keeps the tested and untested proteins in one file without
 merging them.</p>
-<div class="sourceCode" id="cb34"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb41"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">openxlsx</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/openxlsx/man/write.xlsx.html" class="external-link">write.xlsx</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>tested <span class="op">=</span> <span class="va">report</span>, untested <span class="op">=</span> <span class="va">untested_report</span><span class="op">)</span>,</span>
 <span>  file <span class="op">=</span> <span class="st">'MPXV_vs_control_results.xlsx'</span><span class="op">)</span></span></code></pre></div>
 <p>A plain CSV is the better choice where the result feeds another
 script rather than a person.</p>
-<div class="sourceCode" id="cb35"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb42"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/write.table.html" class="external-link">write.csv</a></span><span class="op">(</span><span class="va">report</span>, <span class="st">'MPXV_vs_control_results.csv'</span>, row.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
 <p>Save the <code>QFeatures</code> object alongside it. It holds every
 intermediate assay, so it is the only artefact that makes the analysis
 reproducible without re-running it, and it is what you will want if a
 question comes back in six months.</p>
-<div class="sourceCode" id="cb36"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb43"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">saveRDS</a></span><span class="op">(</span><span class="va">dia_prot</span>, <span class="st">'MPXV_vs_control_qfeatures.rds'</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level3">
@@ -1380,6 +1684,22 @@ candidate interactors in Part B</li>
 <li>Visualised the results with a volcano plot and inspected the
 feature-to-protein trend for a top hit</li>
 </ul>
+<p>For the designs with two crossed factors (Part C) and two plexes
+(Part D), it has:</p>
+<ul>
+<li>Shown that leaving a known factor out of a balanced design leaves
+the fold changes unchanged but inflates the residual variance, and so
+costs most of the treatment result in Part C</li>
+<li>Tested the genotype × treatment interaction before choosing between
+the additive and interaction models, and recovered the average treatment
+effect from the interaction model with an explicit contrast, since its
+<code>treatmentTreated</code> coefficient refers to the reference line
+alone</li>
+<li>Included <code>Plex</code> as a covariate after bridge correction,
+and shown that leaving it out costs power for factors spread evenly
+across the plexes and biases the estimates of factors that line up with
+plex</li>
+</ul>
 </div>
 <div class="section level2">
 <h2 id="where-to-go-next">Where to go next<a class="anchor" aria-label="anchor" href="#where-to-go-next"></a>
@@ -1412,7 +1732,7 @@ rather than guessing — it is far easier to help while an analysis is in
 progress than to unpick a decision afterwards, and easier still before
 the samples are run. <a href="biomasslmb.html">Getting started</a> sets
 out which article applies to which experiment.</p>
-<div class="sourceCode" id="cb37"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb44"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/sessionInfo.html" class="external-link">sessionInfo</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="co">#&gt; R version 4.5.3 (2026-03-11)</span></span>
 <span><span class="co">#&gt; Platform: x86_64-pc-linux-gnu</span></span>
@@ -1437,24 +1757,24 @@ out which article applies to which experiment.</p>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; other attached packages:</span></span>
 <span><span class="co">#&gt;  [1] limma_3.66.0                dplyr_1.2.1                </span></span>
-<span><span class="co">#&gt;  [3] tidyr_1.3.2                 ggplot2_4.0.4              </span></span>
-<span><span class="co">#&gt;  [5] biomasslmb_0.1.0            QFeatures_1.20.0           </span></span>
+<span><span class="co">#&gt;  [3] tidyr_1.3.2                 ggplot2_4.0.5              </span></span>
+<span><span class="co">#&gt;  [5] biomasslmb_0.2.0            QFeatures_1.20.0           </span></span>
 <span><span class="co">#&gt;  [7] MultiAssayExperiment_1.36.2 SummarizedExperiment_1.40.0</span></span>
 <span><span class="co">#&gt;  [9] Biobase_2.70.0              GenomicRanges_1.62.1       </span></span>
 <span><span class="co">#&gt; [11] Seqinfo_1.0.0               IRanges_2.44.0             </span></span>
 <span><span class="co">#&gt; [13] S4Vectors_0.48.1            BiocGenerics_0.56.0        </span></span>
 <span><span class="co">#&gt; [15] generics_0.1.4              MatrixGenerics_1.22.0      </span></span>
-<span><span class="co">#&gt; [17] matrixStats_1.5.0          </span></span>
+<span><span class="co">#&gt; [17] matrixStats_1.6.0          </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; loaded via a namespace (and not attached):</span></span>
 <span><span class="co">#&gt;  [1] DBI_1.4.0               rlang_1.3.0             magrittr_2.0.5         </span></span>
 <span><span class="co">#&gt;  [4] clue_0.3-68             otel_0.3.0              compiler_4.5.3         </span></span>
-<span><span class="co">#&gt;  [7] RSQLite_3.54.1          png_0.1-9               systemfonts_1.3.4      </span></span>
-<span><span class="co">#&gt; [10] vctrs_0.7.3             reshape2_1.4.5          stringr_1.6.0          </span></span>
+<span><span class="co">#&gt;  [7] RSQLite_3.54.1          png_0.1-9               systemfonts_1.3.6      </span></span>
+<span><span class="co">#&gt; [10] vctrs_0.7.4             reshape2_1.4.5          stringr_1.6.0          </span></span>
 <span><span class="co">#&gt; [13] ProtGenerics_1.42.0     pkgconfig_2.0.3         crayon_1.5.3           </span></span>
 <span><span class="co">#&gt; [16] fastmap_1.2.0           backports_1.5.1         XVector_0.50.0         </span></span>
 <span><span class="co">#&gt; [19] labeling_0.4.3          rmarkdown_2.32          visdat_0.6.1           </span></span>
-<span><span class="co">#&gt; [22] ragg_1.5.2              purrr_1.2.2             bit_4.6.0              </span></span>
+<span><span class="co">#&gt; [22] ragg_1.6.0              purrr_1.3.0             bit_4.6.0              </span></span>
 <span><span class="co">#&gt; [25] xfun_0.63               cachem_1.1.0            jsonlite_2.0.0         </span></span>
 <span><span class="co">#&gt; [28] blob_1.3.0              DelayedArray_0.36.1     cluster_2.1.8.2        </span></span>
 <span><span class="co">#&gt; [31] R6_2.6.1                bslib_0.12.0            stringi_1.8.9          </span></span>
@@ -1463,7 +1783,7 @@ out which article applies to which experiment.</p>
 <span><span class="co">#&gt; [40] Matrix_1.7-4            splines_4.5.3           igraph_2.3.4           </span></span>
 <span><span class="co">#&gt; [43] tidyselect_1.2.1        abind_1.4-8             yaml_2.3.12            </span></span>
 <span><span class="co">#&gt; [46] lattice_0.22-9          tibble_3.3.1            plyr_1.8.9             </span></span>
-<span><span class="co">#&gt; [49] withr_3.0.3             KEGGREST_1.50.0         S7_1.0.0               </span></span>
+<span><span class="co">#&gt; [49] withr_3.0.3             KEGGREST_1.50.0         S7_1.0.1               </span></span>
 <span><span class="co">#&gt; [52] evaluate_1.0.5          uniprotREST_1.0.0       desc_1.4.3             </span></span>
 <span><span class="co">#&gt; [55] survival_3.8-6          Biostrings_2.78.0       pillar_1.11.1          </span></span>
 <span><span class="co">#&gt; [58] corrplot_0.95           checkmate_2.3.4         scales_1.4.0           </span></span>
@@ -1477,7 +1797,7 @@ out which article applies to which experiment.</p>
 <span><span class="co">#&gt; [82] ggrepel_0.9.8           SparseArray_1.10.10     htmlwidgets_1.6.4      </span></span>
 <span><span class="co">#&gt; [85] farver_2.1.2            memoise_2.0.1           htmltools_0.5.9        </span></span>
 <span><span class="co">#&gt; [88] pkgdown_2.2.1           lifecycle_1.0.5         httr_1.4.9             </span></span>
-<span><span class="co">#&gt; [91] statmod_1.5.2           bit64_4.8.6             MASS_7.3-65</span></span></code></pre></div>
+<span><span class="co">#&gt; [91] statmod_1.5.3           bit64_4.8.6             MASS_7.3-65</span></span></code></pre></div>
 <div id="refs" class="references csl-bib-body hanging-indent">
 <div id="ref-Wang2022" class="csl-entry">
 Wang, Ziyue, Pinkus Tober-Lau, Vadim Farztdinov, et al. 2022. <span>“The

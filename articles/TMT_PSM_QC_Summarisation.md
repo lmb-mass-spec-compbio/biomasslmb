@@ -923,24 +923,24 @@ sessionInfo()
 #> 
 #> other attached packages:
 #>  [1] dplyr_1.2.1                 tidyr_1.3.2                
-#>  [3] ggplot2_4.0.4               biomasslmb_0.1.0           
+#>  [3] ggplot2_4.0.5               biomasslmb_0.2.0           
 #>  [5] QFeatures_1.20.0            MultiAssayExperiment_1.36.2
 #>  [7] SummarizedExperiment_1.40.0 Biobase_2.70.0             
 #>  [9] GenomicRanges_1.62.1        Seqinfo_1.0.0              
 #> [11] IRanges_2.44.0              S4Vectors_0.48.1           
 #> [13] BiocGenerics_0.56.0         generics_0.1.4             
-#> [15] MatrixGenerics_1.22.0       matrixStats_1.5.0          
+#> [15] MatrixGenerics_1.22.0       matrixStats_1.6.0          
 #> 
 #> loaded via a namespace (and not attached):
 #>   [1] DBI_1.4.0               gridExtra_2.3.1         rlang_1.3.0            
 #>   [4] magrittr_2.0.5          clue_0.3-68             otel_0.3.0             
 #>   [7] compiler_4.5.3          RSQLite_3.54.1          png_0.1-9              
-#>  [10] systemfonts_1.3.4       vctrs_0.7.3             reshape2_1.4.5         
+#>  [10] systemfonts_1.3.6       vctrs_0.7.4             reshape2_1.4.5         
 #>  [13] stringr_1.6.0           ProtGenerics_1.42.0     pkgconfig_2.0.3        
 #>  [16] crayon_1.5.3            fastmap_1.2.0           backports_1.5.1        
 #>  [19] XVector_0.50.0          labeling_0.4.3          rmarkdown_2.32         
-#>  [22] UpSetR_1.4.1            visdat_0.6.1            ragg_1.5.2             
-#>  [25] purrr_1.2.2             bit_4.6.0               xfun_0.63              
+#>  [22] UpSetR_1.4.1            visdat_0.6.1            ragg_1.6.0             
+#>  [25] purrr_1.3.0             bit_4.6.0               xfun_0.63              
 #>  [28] cachem_1.1.0            jsonlite_2.0.0          blob_1.3.0             
 #>  [31] DelayedArray_0.36.1     cluster_2.1.8.2         R6_2.6.1               
 #>  [34] bslib_0.12.0            stringi_1.8.9           RColorBrewer_1.1-3     
@@ -950,12 +950,12 @@ sessionInfo()
 #>  [46] splines_4.5.3           igraph_2.3.4            tidyselect_1.2.1       
 #>  [49] rstudioapi_0.19.0       abind_1.4-8             yaml_2.3.12            
 #>  [52] lattice_0.22-9          tibble_3.3.1            plyr_1.8.9             
-#>  [55] withr_3.0.3             KEGGREST_1.50.0         S7_1.0.0               
+#>  [55] withr_3.0.3             KEGGREST_1.50.0         S7_1.0.1               
 #>  [58] evaluate_1.0.5          uniprotREST_1.0.0       foreign_0.8-91         
 #>  [61] desc_1.4.3              survival_3.8-6          Biostrings_2.78.0      
 #>  [64] pillar_1.11.1           corrplot_0.95           checkmate_2.3.4        
 #>  [67] scales_1.4.0            xtable_1.8-8            glue_1.8.1             
-#>  [70] Hmisc_5.3-1             lazyeval_0.2.3          tools_4.5.3            
+#>  [70] Hmisc_5.3-2             lazyeval_0.2.3          tools_4.5.3            
 #>  [73] data.table_1.18.6.1     robustbase_0.99-7       annotate_1.88.0        
 #>  [76] fs_2.1.0                XML_3.99-0.25           grid_4.5.3             
 #>  [79] cutr_0.0.0.9000         colorspace_2.1-4        MsCoreUtils_1.22.1     

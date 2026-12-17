@@ -1113,17 +1113,17 @@ sessionInfo()
 #> 
 #> other attached packages:
 #>  [1] dplyr_1.2.1                 tidyr_1.3.2                
-#>  [3] ggplot2_4.0.4               biomasslmb_0.1.0           
+#>  [3] ggplot2_4.0.5               biomasslmb_0.2.0           
 #>  [5] QFeatures_1.20.0            MultiAssayExperiment_1.36.2
 #>  [7] SummarizedExperiment_1.40.0 Biobase_2.70.0             
 #>  [9] GenomicRanges_1.62.1        Seqinfo_1.0.0              
 #> [11] IRanges_2.44.0              S4Vectors_0.48.1           
 #> [13] BiocGenerics_0.56.0         generics_0.1.4             
-#> [15] MatrixGenerics_1.22.0       matrixStats_1.5.0          
+#> [15] MatrixGenerics_1.22.0       matrixStats_1.6.0          
 #> 
 #> loaded via a namespace (and not attached):
 #>  [1] tidyselect_1.2.1        farver_2.1.2            blob_1.3.0             
-#>  [4] Biostrings_2.78.0       S7_1.0.0                fastmap_1.2.0          
+#>  [4] Biostrings_2.78.0       S7_1.0.1                fastmap_1.2.0          
 #>  [7] lazyeval_0.2.3          XML_3.99-0.25           digest_0.6.39          
 #> [10] lifecycle_1.0.5         cluster_2.1.8.2         ProtGenerics_1.42.0    
 #> [13] survival_3.8-6          KEGGREST_1.50.0         RSQLite_3.54.1         
@@ -1133,17 +1133,17 @@ sessionInfo()
 #> [25] corrplot_0.95           knitr_1.52              labeling_0.4.3         
 #> [28] S4Arrays_1.10.1         htmlwidgets_1.6.4       bit_4.6.0              
 #> [31] DelayedArray_0.36.1     plyr_1.8.9              RColorBrewer_1.1-3     
-#> [34] abind_1.4-8             withr_3.0.3             purrr_1.2.2            
+#> [34] abind_1.4-8             withr_3.0.3             purrr_1.3.0            
 #> [37] desc_1.4.3              grid_4.5.3              xtable_1.8-8           
 #> [40] scales_1.4.0            MASS_7.3-65             cli_3.6.6              
-#> [43] rmarkdown_2.32          crayon_1.5.3            ragg_1.5.2             
+#> [43] rmarkdown_2.32          crayon_1.5.3            ragg_1.6.0             
 #> [46] otel_0.3.0              robustbase_0.99-7       httr_1.4.9             
 #> [49] reshape2_1.4.5          BiocBaseUtils_1.12.0    DBI_1.4.0              
 #> [52] cachem_1.1.0            stringr_1.6.0           splines_4.5.3          
 #> [55] AnnotationDbi_1.72.0    AnnotationFilter_1.34.0 XVector_0.50.0         
-#> [58] vctrs_0.7.3             Matrix_1.7-4            jsonlite_2.0.0         
+#> [58] vctrs_0.7.4             Matrix_1.7-4            jsonlite_2.0.0         
 #> [61] naniar_1.1.0            visdat_0.6.1            bit64_4.8.6            
-#> [64] clue_0.3-68             systemfonts_1.3.4       jquerylib_0.1.4        
+#> [64] clue_0.3-68             systemfonts_1.3.6       jquerylib_0.1.4        
 #> [67] annotate_1.88.0         glue_1.8.1              DEoptimR_1.2-2         
 #> [70] pkgdown_2.2.1           uniprotREST_1.0.0       stringi_1.8.9          
 #> [73] gtable_0.3.6            tibble_3.3.1            pillar_1.11.1          

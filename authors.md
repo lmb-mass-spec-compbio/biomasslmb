@@ -11,12 +11,12 @@ Source:
 [`DESCRIPTION`](https://github.com/lmb-mass-spec-compbio/biomasslmb/blob/main/DESCRIPTION)
 
 Smith T (2026). *biomasslmb: LMB Proteomics Data Analysis*. R package
-version 0.1.0, <https://lmb-mass-spec-compbio.github.io/biomasslmb/>.
+version 0.2.0, <https://lmb-mass-spec-compbio.github.io/biomasslmb/>.
 
     @Manual{,
       title = {biomasslmb: LMB Proteomics Data Analysis},
       author = {Tom Smith},
       year = {2026},
-      note = {R package version 0.1.0},
+      note = {R package version 0.2.0},
       url = {https://lmb-mass-spec-compbio.github.io/biomasslmb/},
     }

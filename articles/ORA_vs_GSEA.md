@@ -416,22 +416,22 @@ sessionInfo()
 #>  [1] fgsea_1.36.2                goseq_1.62.0               
 #>  [3] geneLenDataBase_1.46.0      BiasedUrn_2.0.12           
 #>  [5] limma_3.66.0                dplyr_1.2.1                
-#>  [7] ggplot2_4.0.4               biomasslmb_0.1.0           
+#>  [7] ggplot2_4.0.5               biomasslmb_0.2.0           
 #>  [9] QFeatures_1.20.0            MultiAssayExperiment_1.36.2
 #> [11] SummarizedExperiment_1.40.0 Biobase_2.70.0             
 #> [13] GenomicRanges_1.62.1        Seqinfo_1.0.0              
 #> [15] IRanges_2.44.0              S4Vectors_0.48.1           
 #> [17] BiocGenerics_0.56.0         generics_0.1.4             
-#> [19] MatrixGenerics_1.22.0       matrixStats_1.5.0          
+#> [19] MatrixGenerics_1.22.0       matrixStats_1.6.0          
 #> 
 #> loaded via a namespace (and not attached):
 #>   [1] naniar_1.1.0             RColorBrewer_1.1-3       jsonlite_2.0.0          
 #>   [4] magrittr_2.0.5           GenomicFeatures_1.62.0   farver_2.1.2            
 #>   [7] corrplot_0.95            rmarkdown_2.32           fs_2.1.0                
-#>  [10] BiocIO_1.20.0            ragg_1.5.2               vctrs_0.7.3             
+#>  [10] BiocIO_1.20.0            ragg_1.6.0               vctrs_0.7.4             
 #>  [13] memoise_2.0.1            Rsamtools_2.26.0         RCurl_1.98-1.20         
 #>  [16] htmltools_0.5.9          S4Arrays_1.10.1          BiocBaseUtils_1.12.0    
-#>  [19] progress_1.2.3           curl_8.2.0               SparseArray_1.10.10     
+#>  [19] progress_1.2.3           curl_8.3.0               SparseArray_1.10.10     
 #>  [22] sass_0.5.0               uniprotREST_1.0.0        bslib_0.12.0            
 #>  [25] htmlwidgets_1.6.4        desc_1.4.3               plyr_1.8.9              
 #>  [28] httr2_1.3.0              cachem_1.1.0             GenomicAlignments_1.46.0
@@ -441,8 +441,8 @@ sessionInfo()
 #>  [40] textshaping_1.1.0        RSQLite_3.54.1           labeling_0.4.3          
 #>  [43] filelock_1.0.3           mgcv_1.9-4               httr_1.4.9              
 #>  [46] abind_1.4-8              compiler_4.5.3           bit64_4.8.6             
-#>  [49] withr_3.0.3              S7_1.0.0                 backports_1.5.1         
-#>  [52] BiocParallel_1.44.0      DBI_1.4.0                biomaRt_2.66.2          
+#>  [49] withr_3.0.3              S7_1.0.1                 backports_1.5.1         
+#>  [52] BiocParallel_1.48.0.1    DBI_1.4.0                biomaRt_2.66.2          
 #>  [55] MASS_7.3-65              DelayedArray_0.36.1      rjson_0.2.23            
 #>  [58] tools_4.5.3              otel_0.3.0               visdat_0.6.1            
 #>  [61] glue_1.8.1               restfulr_0.0.17          nlme_3.1-168            
@@ -454,16 +454,16 @@ sessionInfo()
 #>  [79] lattice_0.22-9           survival_3.8-6           rtracklayer_1.70.1      
 #>  [82] bit_4.6.0                annotate_1.88.0          tidyselect_1.2.1        
 #>  [85] GO.db_3.22.0             Biostrings_2.78.0        knitr_1.52              
-#>  [88] ProtGenerics_1.42.0      xfun_0.63                statmod_1.5.2           
+#>  [88] ProtGenerics_1.42.0      xfun_0.63                statmod_1.5.3           
 #>  [91] DEoptimR_1.2-2           stringi_1.8.9            UCSC.utils_1.6.1        
 #>  [94] lazyeval_0.2.3           yaml_2.3.12              evaluate_1.0.5          
 #>  [97] codetools_0.2-20         cigarillo_1.0.0          MsCoreUtils_1.22.1      
 #> [100] tibble_3.3.1             cli_3.6.6                xtable_1.8-8            
-#> [103] systemfonts_1.3.4        jquerylib_0.1.4          Rcpp_1.1.2              
-#> [106] GenomeInfoDb_1.46.2      dbplyr_2.6.0             png_0.1-9               
+#> [103] systemfonts_1.3.6        jquerylib_0.1.4          Rcpp_1.1.2              
+#> [106] GenomeInfoDb_1.46.2      dbplyr_2.6.1             png_0.1-9               
 #> [109] XML_3.99-0.25            parallel_4.5.3           pkgdown_2.2.1           
 #> [112] blob_1.3.0               prettyunits_1.2.0        AnnotationFilter_1.34.0 
 #> [115] bitops_1.1-0             txdbmaker_1.6.2          scales_1.4.0            
-#> [118] purrr_1.2.2              crayon_1.5.3             rlang_1.3.0             
+#> [118] purrr_1.3.0              crayon_1.5.3             rlang_1.3.0             
 #> [121] fastmatch_1.1-8          cowplot_1.2.0            KEGGREST_1.50.0
 ```

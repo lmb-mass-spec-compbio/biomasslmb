@@ -17,7 +17,7 @@ knitr::opts_chunk$set(
 )
 ```
 
-Once protein-level abundances have been QCed, filtered and summarised, the next step is to explore the data with respect to the experimental design, then test for differential abundance between conditions. Below, that process is worked through three times, using datasets carried over from the QC vignettes: first with `dia_qf` (Part A), an LFQ-DIA whole-proteome comparison of blood plasma from MPXV-infected and healthy individuals; then with `tmt_qf_mq` (Part B), a TMT immunoprecipitation comparing a bait pulldown (`IP`) against a `Control` pulldown; and finally with `tmt_qf_factorial` (Part C), a TMT experiment with two crossed factors rather than one. Each design calls for different choices at the testing stage — an enrichment design changes what counts as a meaningful fold change, and a second factor changes what the model should contain and what its coefficients mean.
+Once protein-level abundances have been QCed, filtered and summarised, the next step is to explore the data with respect to the experimental design, then test for differential abundance between conditions. Below, that process is worked through four times, using datasets carried over from the QC vignettes: first with `dia_qf` (Part A), an LFQ-DIA whole-proteome comparison of blood plasma from MPXV-infected and healthy individuals; then with `tmt_qf_mq` (Part B), a TMT immunoprecipitation comparing a bait pulldown (`IP`) against a `Control` pulldown; then with `tmt_qf_factorial` (Part C), a TMT experiment with two crossed factors rather than one; and finally with `tmt_qf_2plex` (Part D), a TMT experiment spread over two plexes. Each design calls for different choices at the testing stage — an enrichment design changes what counts as a meaningful fold change, a second factor changes what the model should contain and what its coefficients mean, and a second plex adds a source of variance that is not part of the biology.
 
 # Load required packages
 
@@ -32,6 +32,7 @@ library(limma)
 dia_qf <- biomasslmb::dia_qf
 tmt_qf_mq <- biomasslmb::tmt_qf_mq
 tmt_qf_factorial <- biomasslmb::tmt_qf_factorial
+tmt_qf_2plex <- biomasslmb::tmt_qf_2plex
 ```
 
 # Part A: LFQ-DIA whole-proteome comparison
@@ -487,6 +488,205 @@ about which effect sizes are worth reporting, and that claim has to be made for
 the experiment in front of you — a threshold that was right for a plasma case
 series is not right for a cell line treated for a few hours.
 
+# Part D: a design spread over two plexes
+
+`tmt_qf_2plex` is the experiment from [multi-plex TMT](TMT_multiplex.html):
+three cell lines (`WT` and two knockouts) at three timepoints after a drug
+treatment, three replicates each, labelled over two TMTpro plexes and brought
+onto a common scale by bridge correction. Bridge correction removes most of the
+plex effect but
+[leaves a smaller offset behind](TMT_multiplex.html#checking-for-a-plex-effect-left-after-bridge-correction)
+— the bridge channel's own measurement noise, shared by every sample in its
+plex.
+
+Part C asked what leaving a known factor out of the model costs. This part
+asks the same question of `Plex`, which differs from `genotype` in two ways:
+it is not a factor anyone wants to test, and it is not balanced against the
+factors that are.
+
+```{r}
+plex_prot <- assay(tmt_qf_2plex[['protein']])
+
+design_2plex <- data.frame(
+  Plex = factor(tmt_qf_2plex[['protein']]$Plex),
+  Genotype = factor(tmt_qf_2plex[['protein']]$Genotype,
+                    levels = c('WT', 'KO1', 'KO2')),
+  Time = factor(tmt_qf_2plex[['protein']]$Time,
+                levels = c('0h', '1h', '24h')))
+
+design_2plex %>%
+  count(Genotype, Time, Plex) %>%
+  pivot_wider(names_from = Plex, values_from = n, names_prefix = 'Plex ') %>%
+  knitr::kable(caption = paste(
+    'Table D1. Replicates of each genotype × time group in each plex.',
+    'Every group is in both plexes, but always split 1:2 or 2:1.'))
+```
+
+Every group has replicates in both plexes, which is what makes a plex term
+estimable at all. The splits line up with time, though: plex 2 holds two of the
+three replicates of every 0 hour group and one of the three of every 24 hour
+group. Genotype is spread more evenly, differing only at 1 hour, where `WT` has
+two replicates in plex 2 and the knockouts have one.
+
+A protein quantified in one plex only cannot separate plex from biology, so the
+comparison uses the proteins quantified in both. Each question is fitted with
+and without `Plex`.
+
+```{r}
+plex_prot <- plex_prot[complete.cases(plex_prot), ]
+
+fit_2plex <- function(formula) {
+  eBayes(lmFit(plex_prot, model.matrix(formula, data = design_2plex)),
+         trend = TRUE, robust = TRUE)
+}
+
+without_plex <- fit_2plex(~ Genotype + Time)
+with_plex <- fit_2plex(~ Plex + Genotype + Time)
+without_plex_int <- fit_2plex(~ Genotype * Time)
+with_plex_int <- fit_2plex(~ Plex + Genotype * Time)
+
+time_coefs <- c('Time1h', 'Time24h')
+genotype_coefs <- c('GenotypeKO1', 'GenotypeKO2')
+interaction_coefs <- grep(':', colnames(with_plex_int$coefficients), value = TRUE)
+
+tested_2plex <- function(fit, coef) {
+  topTable(fit, coef = coef, number = Inf, sort.by = 'none')
+}
+```
+
+## What the plex offset looks like in one protein
+
+```{r}
+plex_effect <- tested_2plex(with_plex, 'Plex2')
+genotype_without <- tested_2plex(without_plex, genotype_coefs)
+genotype_with <- tested_2plex(with_plex, genotype_coefs)
+
+# Proteins with a genotype effect only once Plex is in the model; take the one
+# with the strongest plex effect as the example
+gained <- which(genotype_with$adj.P.Val < 0.05 & genotype_without$adj.P.Val >= 0.05)
+example_protein <- rownames(plex_prot)[gained[which.min(plex_effect$P.Value[gained])]]
+```
+
+```{r, fig.height=3.5, fig.width=7, out.width='85%', fig.cap=paste0('Figure D1. ', example_protein, ' in every sample, by genotype and timepoint. Within each group, the plex 2 samples sit below the plex 1 samples by roughly the same amount.')}
+cbind(design_2plex, abundance = plex_prot[example_protein, ]) %>%
+  ggplot(aes(Time, abundance, colour = Plex)) +
+  geom_point(size = 2.5, position = position_dodge(width = 0.4)) +
+  facet_wrap(~ Genotype) +
+  theme_biomasslmb(base_size = 10) +
+  labs(x = 'Time', y = 'Protein abundance (log2)')
+```
+
+**Without a plex term, the gap between the plexes is counted as disagreement
+between replicates.** In `r example_protein`, plex 2 sits
+`r round(abs(plex_effect[example_protein, 'logFC']), 2)` log2 units below
+plex 1 within every genotype × time group (Figure D1). A model of genotype and
+time alone sees three replicates per group that disagree by that much and
+concludes the protein is noisy: the genotype test gives an adjusted p-value of
+`r signif(genotype_without[example_protein, 'adj.P.Val'], 2)`. With `Plex` in
+the model, the gap is attributed to plex, the replicates agree, and the same
+test gives `r signif(genotype_with[example_protein, 'adj.P.Val'], 2)`.
+
+## What it does across the proteome
+
+The same thing happens, to a lesser degree, in every protein with a plex
+offset.
+
+```{r, fig.height=4, fig.width=5, out.width='60%', fig.cap='Figure D2. Residual standard deviation of each protein, fitted without and with Plex. Points below the line are proteins whose replicates agree more closely once the plex offset is modelled; orange points have a plex effect at a BH-adjusted p-value below 0.05.'}
+data.frame(without = without_plex$sigma,
+           with = with_plex$sigma,
+           plex_effect = plex_effect$adj.P.Val < 0.05) %>%
+  ggplot(aes(without, with, colour = plex_effect)) +
+  geom_abline(slope = 1, intercept = 0, linetype = 2, colour = 'grey50') +
+  geom_point(alpha = 0.7) +
+  scale_x_log10() +
+  scale_y_log10() +
+  scale_colour_manual(values = c(`FALSE` = 'grey60', `TRUE` = '#E69F00'),
+                      guide = 'none') +
+  theme_biomasslmb(base_size = 10) +
+  labs(x = 'Residual SD without Plex (log2)', y = 'Residual SD with Plex (log2)')
+```
+
+The proteins with a plex effect fall well below the line, and the rest sit on
+it: adding the plex term costs a degree of freedom but takes nothing away from
+a protein that has no offset to remove. Every test is measured against this
+residual, so the counts move with it.
+
+```{r}
+n_sig_2plex <- function(fit, coef) sum(tested_2plex(fit, coef)$adj.P.Val < 0.05)
+
+data.frame(
+  Model = c('Without Plex', 'With Plex'),
+  Time = c(n_sig_2plex(without_plex, time_coefs),
+           n_sig_2plex(with_plex, time_coefs)),
+  Genotype = c(n_sig_2plex(without_plex, genotype_coefs),
+               n_sig_2plex(with_plex, genotype_coefs)),
+  `Genotype × time` = c(n_sig_2plex(without_plex_int, interaction_coefs),
+                        n_sig_2plex(with_plex_int, interaction_coefs)),
+  `Median residual SD` = c(median(without_plex$sigma), median(with_plex$sigma)),
+  check.names = FALSE) %>%
+  knitr::kable(digits = 3, caption = paste0(
+    'Table D2. Proteins, of the ', nrow(plex_prot), ' quantified in both ',
+    'plexes, with an effect at a BH-adjusted p-value below 0.05. Time and ',
+    'genotype are F-tests in the additive model, genotype × time is the F-test ',
+    'on the interaction terms of the interaction model; each row adds Plex to ',
+    'both models or neither.'))
+```
+
+**Including `Plex` costs one degree of freedom and finds more of every kind of
+effect, most of all where the effect is small.** The time effect reaches most of
+the proteome, and a change that large is detected whatever the noise. The
+genotype differences are smaller and gain
+`r n_sig_2plex(with_plex, genotype_coefs) - n_sig_2plex(without_plex, genotype_coefs)`
+proteins. The interaction terms gain the most in proportion: each is a
+difference between differences resting on a few samples, so it has the least
+margin for extra noise.
+
+## Why the estimates move as well
+
+In Part C, the design was balanced, so leaving `genotype` out changed the noise
+and not the fold changes. Here the fold changes move too, and by an amount set
+entirely by the design.
+
+```{r, fig.height=3.5, fig.width=7, out.width='85%', fig.cap='Figure D3. How far each fold change moves when Plex is left out of the model, against the size of that protein\'s plex offset. Each point is a protein; the slope of each line is fixed by the design.'}
+shift_df <- lapply(c('Time24h', 'GenotypeKO1'), function(coef) {
+  data.frame(coef = coef,
+             plex_offset = with_plex$coefficients[, 'Plex2'],
+             shift = without_plex$coefficients[, coef] -
+               with_plex$coefficients[, coef])
+}) %>% bind_rows() %>%
+  mutate(coef = factor(coef, levels = c('Time24h', 'GenotypeKO1')))
+
+ggplot(shift_df, aes(plex_offset, shift)) +
+  geom_hline(yintercept = 0, colour = 'grey70') +
+  geom_point(alpha = 0.6) +
+  facet_wrap(~ coef, labeller = as_labeller(c(
+    Time24h = '24 h vs 0 h', GenotypeKO1 = 'KO1 vs WT'))) +
+  theme_biomasslmb(base_size = 10) +
+  labs(x = 'Plex offset (plex 2 - plex 1, log2)',
+       y = 'Change in fold change\nwithout Plex (log2)')
+```
+
+**When a factor lines up with plex, leaving `Plex` out adds part of the plex
+offset to that factor's fold changes.** The points fall on straight lines
+(Figure D3). For 24 hours against 0 hours, the slope is −1/3: plex 2 holds 3 of
+the 9 samples at 24 hours and 6 of the 9 at 0 hours, so without a plex term a
+third of each protein's offset is read as an effect of time. For `KO1` against
+`WT`, plex 2 holds 4 of 9 samples against 5 of 9, and the slope is −1/9. A
+protein with a plex offset of 0.6 log2 units has its 24 hour fold change moved
+by 0.2 — larger than many of the changes being tested for. The bias is
+invisible in any single analysis, because nothing in the output of a model
+without `Plex` says it is there.
+
+**Where the conditions allow a plex term, include it.** That recommendation
+rests on two things shown above: it costs one degree of freedom per extra
+plex, and leaving it out costs power when a factor is spread evenly across the
+plexes and biases the estimates when it is not. It does not cover a design in
+which a condition sits entirely within one plex — one treatment per plex, say
+— because the plex term is then not estimable, and the leftover offset is
+inseparable from the treatment effect. That case is set out in
+[multi-plex TMT](TMT_multiplex.html#checking-for-a-plex-effect-left-after-bridge-correction),
+and is best dealt with at the design stage.
+
 # Reporting the result
 
 A volcano plot is a summary, not the end goal. What gets used downstream is a table, and what makes it usable is the columns that let a reader judge each row without re-running the analysis.
@@ -576,6 +776,12 @@ For both a whole-proteome comparison (Part A) and an immunoprecipitation (Part B
 -   Restricted testing to proteins with at least 2 quantified values in both conditions, and kept the per-condition counts in the results so that untested proteins are distinguishable from proteins tested and found unchanged
 -   Tested for differential protein abundance with `limma::treat`, using a fold-change threshold appropriate to the biological question: a modest threshold for whole-proteome changes in Part A, and a strict threshold to identify substantially-enriched candidate interactors in Part B
 -   Visualised the results with a volcano plot and inspected the feature-to-protein trend for a top hit
+
+For the designs with two crossed factors (Part C) and two plexes (Part D), it has:
+
+-   Shown that leaving a known factor out of a balanced design leaves the fold changes unchanged but inflates the residual variance, and so costs most of the treatment result in Part C
+-   Tested the genotype × treatment interaction before choosing between the additive and interaction models, and recovered the average treatment effect from the interaction model with an explicit contrast, since its `treatmentTreated` coefficient refers to the reference line alone
+-   Included `Plex` as a covariate after bridge correction, and shown that leaving it out costs power for factors spread evenly across the plexes and biases the estimates of factors that line up with plex
 
 # Where to go next
 

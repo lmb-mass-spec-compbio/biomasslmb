@@ -28,3 +28,19 @@
 #'
 #' @keywords datasets
 "tmt_2plex_design"
+
+#' Bridge-corrected protein-level abundances for the two-plex TMT experiment
+#'
+#' @description `QFeatures` object containing the protein-level abundances
+#' produced from \code{\link{psm_tmt_2plex}} by the per-plex PSM filtering,
+#' summarisation and bridge correction in the
+#' `TMT workflow: multiple plexes and bridge correction` vignette, with the
+#' bridge channels removed, read back in by
+#' `Data exploration and statistical testing`. Only the `protein` assay is
+#' retained: the PSM-level assays it was built from are available as
+#' \code{\link{psm_tmt_2plex}}, and keeping them here would make the object an
+#' order of magnitude larger. Proteins quantified in only one plex are `NA` in
+#' the other plex's samples.
+#'
+#' @keywords datasets
+"tmt_qf_2plex"

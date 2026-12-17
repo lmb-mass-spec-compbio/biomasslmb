@@ -251,6 +251,16 @@ tmt_qf_2plex[["protein"]] <- protein_se
 colData(tmt_qf_2plex[["protein"]])[1:3, ]
 ```
 
+```{r, eval = FALSE}
+# Save to the package so the testing vignette can read it back in. Only the
+# protein assay is kept: the PSM-level assays are already available as
+# `psm_tmt_2plex`, and carrying them here would make the saved object an
+# order of magnitude larger.
+tmt_qf_2plex <- tmt_qf_2plex[, , "protein"]
+
+usethis::use_data(tmt_qf_2plex, overwrite = TRUE)
+```
+
 # Checking for a plex effect left after bridge correction
 
 **Bridge correction with one bridge channel per plex does not remove the plex effect; it replaces it with the measurement noise of the bridge channel.** Each plex is shifted, protein by protein, by the difference between its bridge channel and the bridges' average. The bridge channel's own technical noise is part of that difference, and is subtracted from every sample in the plex along with the true offset. What remains is a smaller per-protein offset, shared by all samples in a plex, whose variance between two plexes is twice the technical variance of a single channel. Replicates within a plex share it and so cannot see it, and a PCA that no longer separates on plex can still be hiding it.
@@ -265,8 +275,8 @@ protein_tested <- protein_tested[complete.cases(assay(protein_tested)), ]
 
 design_df <- data.frame(
   Plex = factor(protein_tested$Plex),
-  Genotype = factor(protein_tested$Genotype),
-  Time = relevel(factor(protein_tested$Time), ref = "0h"))
+  Genotype = factor(protein_tested$Genotype, levels = c("WT", "KO1", "KO2")),
+  Time = factor(protein_tested$Time, levels = c("0h", "1h", "24h")))
 
 fit_plex <- eBayes(lmFit(
   assay(protein_tested),
@@ -297,19 +307,22 @@ c(offset_variance = var(plex_tt$logFC) - mean(plex_se^2),
 
 **The offset left by bridge correction is larger than the variance between replicates.** Bridge correction removes most of the plex effect, as the PCA above shows, but a protein's abundance still differs between the two plexes by a log2 offset with a variance of `r signif(var(plex_tt$logFC) - mean(plex_se^2), 2)`, against `r signif(median(fit_plex$sigma^2), 2)` between replicates. Half the offset variance, `r signif((var(plex_tt$logFC) - mean(plex_se^2)) / 2, 2)`, is the technical variance of one bridge channel implied by the explanation above, and that is consistent with replicates of a cell line differing mostly by technical noise.
 
-What leaving the offset out of the model costs depends on how the conditions are spread across the plexes. Here every group is split across both, so the offset is counted as replicate noise and costs power:
+What leaving the offset out of the model costs depends on how the conditions are spread across the plexes. Here every group is split across both, so the offset is counted as replicate noise and costs power. The genotype differences, smaller than the effect of time, show it most clearly:
 
 ```{r}
-fit_no_plex <- eBayes(lmFit(
-  assay(protein_tested),
-  model.matrix(~ Genotype * Time, data = design_df)))
-
-n_24h <- function(fit) {
-  sum(topTable(fit, coef = "Time24h", number = Inf)$adj.P.Val < 0.05)
+n_genotype <- function(formula) {
+  fit <- eBayes(lmFit(assay(protein_tested),
+                      model.matrix(formula, data = design_df)),
+                trend = TRUE, robust = TRUE)
+  sum(topTable(fit, coef = c("GenotypeKO1", "GenotypeKO2"),
+               number = Inf)$adj.P.Val < 0.05)
 }
 
-c(without_plex = n_24h(fit_no_plex), with_plex = n_24h(fit_plex))
+c(without_plex = n_genotype(~ Genotype + Time),
+  with_plex = n_genotype(~ Plex + Genotype + Time))
 ```
+
+The splits are not even, though, and they line up with time, so leaving the plex term out moves the time estimates as well as their standard errors. Part D of [data exploration and statistical testing](exploration_and_statistical_testing.html#part-d-a-design-spread-over-two-plexes) works through the full comparison on these data.
 
 Where a contrast falls mostly within one plex — one treatment per plex, say — the same offset is no longer averaged out but added to the difference between conditions, and an analysis without a plex term reports it as biology with p-values that are too small.
 
